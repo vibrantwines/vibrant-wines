@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibrant Wines — Selection & Trade List</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Cormorant+SC:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --burgundy: #3d0c0c;
+    --burgundy-mid: #5c1515;
+    --gold: #b8916a;
+    --gold-light: #d4af82;
+    --gold-pale: #e8d5b7;
+    --ink: #1a1208;
+    --smoke: #4a3f35;
+    --stone: #7a6e62;
+    --parchment: #f5f0e8;
+    --cream: #faf7f2;
+    --white: #fffef9;
+    --rule: #c8a878;
+    --row-alt: #f7f2ea;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: .025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 40px;
+    position: relative;
+    background: var(--burgundy);
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, #5c1515 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 20% 80%, #2a0808 0%, transparent 60%);
+  }
+
+  .cover-inner { position: relative; z-index: 1; max-width: 700px; }
+
+  .cover-rule {
+    width: 120px;
+    height: 1px;
+    background: var(--gold);
+    margin: 0 auto 40px;
+    opacity: 0;
+    animation: fadeIn 1.2s ease forwards 0.3s;
+  }
+
+  .cover-brand {
+    font-family: 'Cormorant SC', Georgia, serif;
+    font-size: clamp(2.8rem, 6vw, 4.8rem);
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: var(--gold-pale);
+    line-height: 1;
+    opacity: 0;
+    animation: riseIn 1.2s ease forwards 0.5s;
+  }
+
+  .cover-location {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-top: 16px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 0.9s;
+  }
+
+  .cover-divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 36px auto;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.1s;
+  }
+
+  .cover-subtitle {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-style: italic;
+    font-weight: 300;
+    color: rgba(232, 213, 183, 0.7);
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.3s;
+  }
+
+  .cover-tagline {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    color: rgba(184, 145, 106, 0.6);
+    text-transform: uppercase;
+    margin-top: 12px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.5s;
+  }
+
+  .cover-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-family: 'Cormorant SC', serif;
+    cursor: pointer;
+  }
+
+  .cover-scroll::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(61, 12, 12, 0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(184, 145, 106, 0.3);
+    padding: 0 40px;
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    gap: 16px;
+  }
+
+  .nav-brand {
+    font-family: 'Cormorant SC', serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--gold-pale);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-regions {
+    display: flex;
+    gap: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+
+  .nav-regions::-webkit-scrollbar { display: none; }
+
+  .nav-regions li a {
+    display: block;
+    padding: 0 14px;
+    height: 56px;
+    line-height: 56px;
+    font-family: 'Cormorant SC', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: rgba(232, 213, 183, 0.55);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s, border-bottom 0.2s;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .nav-regions li a:hover {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .nav-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(184,145,106,0.25);
+    border-radius: 2px;
+    padding: 6px 14px;
+    flex-shrink: 0;
+  }
+
+  .nav-search input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--gold-pale);
+    font-family: 'EB Garamond', serif;
+    font-size: 0.85rem;
+    width: 160px;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-search input::placeholder { color: rgba(184,145,106,0.4); }
+
+  .nav-search svg { color: var(--gold); opacity: 0.6; flex-shrink: 0; }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 100px;
+  }
+
+  /* ── REGION SECTION ── */
+  .region {
+    margin-top: 80px;
+  }
+
+  .region-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--burgundy);
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .region-header::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: var(--gold);
+  }
+
+  .region-name {
+    font-family: 'Cormorant SC', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    color: var(--burgundy);
+  }
+
+  .region-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--stone);
+  }
+
+  /* ── PRODUCER ── */
+  .producer {
+    margin-bottom: 52px;
+  }
+
+  .producer-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .producer-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .producer-location {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--stone);
+  }
+
+  .producer-note {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--stone);
+    margin-bottom: 14px;
+    line-height: 1.5;
+    max-width: 760px;
+  }
+
+  /* ── WINE TABLE ── */
+  .wine-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .wine-table thead tr {
+    border-bottom: 1px solid var(--gold);
+  }
+
+  .wine-table thead th {
+    font-family: 'Cormorant SC', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    font-weight: 400;
+    text-transform: uppercase;
+    padding: 6px 12px 8px;
+    text-align: left;
+  }
+
+  .wine-table thead th.th-price { text-align: center; }
+  .wine-table thead th.th-grape { text-align: center; }
+
+  .wine-table tbody tr {
+    border-bottom: 1px solid rgba(200, 168, 120, 0.15);
+    transition: background 0.15s;
+  }
+
+  .wine-table tbody tr:nth-child(even) {
+    background: var(--row-alt);
+  }
+
+  .wine-table tbody tr:hover {
+    background: #f0e8da;
+  }
+
+  .wine-table td {
+    padding: 11px 12px;
+    vertical-align: top;
+    font-size: 0.9rem;
+  }
+
+  .td-wine {
+    font-family: 'EB Garamond', serif;
+    font-weight: 500;
+    color: var(--ink);
+    width: 30%;
+    line-height: 1.4;
+  }
+
+  .td-grape {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--stone);
+    font-size: 0.83rem;
+    width: 16%;
+    text-align: center;
+    padding-top: 12px;
+  }
+
+  .td-note {
+    font-family: 'EB Garamond', serif;
+    color: var(--smoke);
+    font-size: 0.88rem;
+    width: 46%;
+    line-height: 1.5;
+  }
+
+  .td-price {
+    font-family: 'Cormorant SC', serif;
+    font-size: 1.05rem;
+    color: var(--burgundy);
+    font-weight: 500;
+    text-align: center;
+    width: 8%;
+    white-space: nowrap;
+    padding-top: 12px;
+  }
+
+  .sold-out {
+    font-family: 'Cormorant SC', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--stone);
+    background: rgba(122, 110, 98, 0.1);
+    border: 1px solid rgba(122,110,98,0.2);
+    padding: 2px 6px;
+    border-radius: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── LANGUEDOC NOTE ── */
+  .region-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--stone);
+    margin-bottom: 28px;
+    line-height: 1.6;
+    border-left: 2px solid var(--gold);
+    padding-left: 18px;
+    max-width: 720px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--burgundy);
+    color: var(--gold-pale);
+    text-align: center;
+    padding: 48px 40px;
+    margin-top: 80px;
+  }
+
+  .footer-brand {
+    font-family: 'Cormorant SC', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.25em;
+    color: var(--gold-pale);
+    margin-bottom: 10px;
+  }
+
+  .footer-rule {
+    width: 80px;
+    height: 1px;
+    background: var(--gold);
+    margin: 16px auto;
+    opacity: 0.5;
+  }
+
+  .footer-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: rgba(232, 213, 183, 0.55);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.4; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.1); } }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── PRINT ── */
+  @media print {
+    nav, .cover-scroll { display: none; }
+    .cover { min-height: auto; padding: 60px; page-break-after: always; }
+    .region { page-break-inside: avoid; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    main { padding: 0 20px 60px; }
+    nav { padding: 0 20px; }
+    .nav-brand { font-size: 0.8rem; }
+    .td-grape, .td-note { display: none; }
+    .td-wine { width: 75%; }
+    .td-price { width: 25%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover" id="top">
+  <div class="cover-inner">
+    <div class="cover-rule"></div>
+    <div class="cover-brand">Vibrant Wines</div>
+    <div class="cover-location">Singapore</div>
+    <div class="cover-divider"></div>
+    <div class="cover-subtitle">Selection &amp; Trade List</div>
+    <div class="cover-tagline">Artisan · Low-Intervention · Estate-Bottled · All prices SGD excl. GST</div>
+  </div>
+  <div class="cover-scroll" onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})">Discover</div>
+</section>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">Vibrant Wines</div>
+    <ul class="nav-regions">
+      <li><a href="#champagne">Champagne</a></li>
+      <li><a href="#chablis">Chablis</a></li>
+      <li><a href="#cote-beaune">Côte de Beaune</a></li>
+      <li><a href="#cote-nuits">Côte de Nuits</a></li>
+      <li><a href="#alsace">Alsace</a></li>
+      <li><a href="#loire">Loire</a></li>
+      <li><a href="#rhone-n">Rhône N.</a></li>
+      <li><a href="#rhone-s">Rhône S.</a></li>
+      <li><a href="#languedoc">Languedoc</a></li>
+      <li><a href="#bordeaux">Bordeaux</a></li>
+      <li><a href="#italy">Italy</a></li>
+      <li><a href="#germany">Germany</a></li>
+      <li><a href="#spain">Spain</a></li>
+    </ul>
+    <div class="nav-search">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Search wines…" oninput="filterWines(this.value)">
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CATALOGUE -->
+<main id="catalogue">
+
+  <!-- ════════════════════════════════════════
+       CHAMPAGNE
+  ════════════════════════════════════════ -->
+  <section class="region reveal" id="champagne">
+    <div class="region-header">
+      <span class="region-name">Champagne</span>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head">
+        <span class="producer-name">Antoine Berthelot</span>
+        <span class="producer-location">Côte des Bar</span>
+      </div>
+      <div class="producer-note">Micro-production from steep south-facing vineyards. Native yeast, no fining, no filtration, minimal sulphur.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Assemblage N°1 2023 — Brut Nature</td><td class="td-grape">56% Chard · 44% PN</td><td class="td-note">10 months in oak, 16 months in bottle. Balanced, saline, precise. 3,342 btls.</td><td class="td-price">89</td></tr>
+        <tr><td class="td-wine">La Grande Vigne 2023 — Brut Nature</td><td class="td-grape">Pinot Noir</td><td class="td-note">Single-plot, single standout barrel. Zero dosage, hand-disgorged. 750 btls.</td><td class="td-price">106</td></tr>
+        <tr><td class="td-wine">Coteaux Champenois Rosé 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Still rosé, 24 months in 228L barrel. Aromatic, floral, textural. 304 btls.</td><td class="td-price">93</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head">
+        <span class="producer-name">Alexandre Grimée</span>
+        <span class="producer-location">Vallée de la Marne</span>
+      </div>
+      <div class="producer-note">Single 0.6 ha certified organic parcel. Solo project, ~2,000 btls/year. Quantity very limited.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Lieux-Dit « Sous les Trous » 2022 — Brut Nature</td><td class="td-grape">Pinot Meunier</td><td class="td-note">30+ months on lees. Saline, mineral, chalky finish. Unfined, unfiltered. 2,700 btls.</td><td class="td-price">117</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head">
+        <span class="producer-name">Jonathan Cornevin</span>
+        <span class="producer-location">Côte des Bar</span>
+      </div>
+      <div class="producer-note">Zero-sulphur winemaking. Single barrel — 450 bottles only.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Coteaux Champenois « Le Château d'Eau » Blanc 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">Experimental plot. Single 350L Burgundy barrel, zero additives. 450 btls.</td><td class="td-price">105</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- CHABLIS -->
+  <section class="region reveal" id="chablis">
+    <div class="region-header"><span class="region-name">Chablis</span></div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine du Triptyque</span><span class="producer-location">Tommy Chevallier</span></div>
+      <div class="producer-note">Certified organic since 2022. Native fermentations, no fining. 5.5 ha. Art-meets-wine philosophy.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Petit Chablis 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">11 months on lees in old barrels, 4 months stainless. Fresh, tonic.</td><td class="td-price">59</td></tr>
+        <tr><td class="td-wine">Chablis 2023/2024</td><td class="td-grape">Chardonnay</td><td class="td-note">Concrete and stainless aged. Tension, salinity, depth.</td><td class="td-price">63</td></tr>
+        <tr><td class="td-wine">Chablis « Rosette » 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">35yo vines, Kimmeridgian limestone. 90% concrete, 10% oak. Vibrant, saline.</td><td class="td-price">67</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Thomas Tixier</span><span class="producer-location">Courgis</span></div>
+      <div class="producer-note">Organic, spontaneous fermentations, no fining, no filtration. New Chablis wave.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Chablis « Lacryma Vinea » 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">Sole cuvée after 2024 frost. Raw, saline, electric. Unfiltered, slightly cloudy. 3 barrels.</td><td class="td-price">77</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine Tribut–Dauvissat</span><span class="producer-location">Laurent Tribut</span></div>
+      <div class="producer-note">Married into the Dauvissat family. Organic, hand-harvested, lees-aged in used oak. Reference-level Chablis.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Chablis 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Poached pear, iodine, lemon zest. Round, sapid. Outstanding value.</td><td class="td-price">73</td></tr>
+        <tr><td class="td-wine">Chablis 1er Cru « Beauroy » 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Red apple, pear, crushed stone. Fresh and vibrant, spicy finish.</td><td class="td-price">98</td></tr>
+        <tr><td class="td-wine">Chablis 1er Cru « Côte de Lechet » 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Lychee, passion fruit, iodine, lemongrass. Rich yet precise, generous.</td><td class="td-price">98</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- CÔTE DE BEAUNE -->
+  <section class="region reveal" id="cote-beaune">
+    <div class="region-header"><span class="region-name">Côte de Beaune</span></div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Aymon — Nicolas Protin</span><span class="producer-location">Beaune</span></div>
+      <div class="producer-note">Micro-négociant, 10–15 barrels/year. Full vineyard control. Gravity flow, no pumps. 2024: best vintage yet. Quantity very limited.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Aligoté 2024</td><td class="td-grape">Aligoté</td><td class="td-note">Couchois grapes, ceramic &amp; stainless. Zesty, stone fruits, lime. 2 barrels.</td><td class="td-price">74</td></tr>
+        <tr><td class="td-wine">Bourgogne Chardonnay 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">Hautes-Côtes de Beaune. Crisp, layered, lemon, orchard fruits. 2 barrels.</td><td class="td-price">77</td></tr>
+        <tr><td class="td-wine">Hautes-Côtes de Beaune Rouge 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Pure red fruit, sweet spices, whole-cluster. Lively and drinkable.</td><td class="td-price">91</td></tr>
+        <tr><td class="td-wine">Gevrey-Chambertin « En Champs » 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Sweet cherry, blackcurrant, rose petals. Refined tannins, long finish.</td><td class="td-price">155</td></tr>
+        <tr><td class="td-wine">Pommard 1er Cru 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Top plot. Impressive intensity and depth.</td><td class="td-price">199</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine Briotet d'Aprigny</span><span class="producer-location">Beaune</span></div>
+      <div class="producer-note">New organic estate. 2,000 btls/year. First vintage. 92 pts Robert Parker.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Côte de Beaune « Les Monsnieres » 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Hillside plot. 18 months in barrel on lees. Orchard fruit, fresh bread, baking spice.</td><td class="td-price">120</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine Pierre &amp; Adrien Berlancourt</span><span class="producer-location">Meursault</span></div>
+      <div class="producer-note">1.6 ha organic micro-estate. Plots border Puligny-Montrachet. Coche-Dury-inspired style. Treats Bourgogne like Grand Cru.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Pinot Noir 2022</td><td class="td-grape">Pinot Noir</td><td class="td-note">100% whole bunch. Blackberry, black plum, sweet spices. Will age 10+ years.</td><td class="td-price">96</td></tr>
+        <tr><td class="td-wine">Bourgogne Pinot Noir 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">More acidity, more accessible than 2022. Ready to drink.</td><td class="td-price">96</td></tr>
+        <tr><td class="td-wine">Bourgogne Champans 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Grand Cru red. 36 months aged. Remarkable concentration and purity.</td><td class="td-price">125</td></tr>
+        <tr><td class="td-wine">Bourgogne Aligoté « Sous le Bois » 2022</td><td class="td-grape">Aligoté</td><td class="td-note">Old vines, oak-aged. Fine-lees reductive notes, natural acidity.</td><td class="td-price">78</td></tr>
+        <tr><td class="td-wine">Bourgogne Aligoté « Sous le Bois » 2023</td><td class="td-grape">Aligoté</td><td class="td-note">Old vines, oak-aged. Broad and ample, fine lees.</td><td class="td-price">78</td></tr>
+        <tr><td class="td-wine">Bourgogne Equinces 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Borders Puligny-Montrachet. White flowers, hazelnuts, butter. 40% new oak.</td><td class="td-price">85</td></tr>
+        <tr><td class="td-wine">Bourgogne Champans 2022</td><td class="td-grape">Chardonnay</td><td class="td-note">Grand Cru white. 30 months, 100% new oak. Layered, saffron, hazelnut, elegant.</td><td class="td-price">125</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine Simon Bize</span><span class="producer-location">Savigny-lès-Beaune</span></div>
+      <div class="producer-note">Iconic estate led by Chisa Bize. Whole-cluster reds, used barrels, minimal sulphur. Unmissable benchmarks.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Savigny-lès-Beaune 2020</td><td class="td-grape">Chardonnay</td><td class="td-note">Lemon peel, green apple, floral. Lovely tension and depth.</td><td class="td-price">83</td></tr>
+        <tr><td class="td-wine">Savigny-lès-Beaune 1er Cru Aux Vergelesses 2020</td><td class="td-grape">Chardonnay</td><td class="td-note">Pear, baked bread, orange oil. Rich yet lively, satiny, saline finish.</td><td class="td-price">131</td></tr>
+        <tr><td class="td-wine">Savigny-lès-Beaune 1er Cru Fournaux 2018</td><td class="td-grape">Pinot Noir</td><td class="td-note">Cherries, berries, potpourri. Velvety, powdery tannins.</td><td class="td-price">116</td></tr>
+        <tr><td class="td-wine">Savigny-lès-Beaune 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Whole-cluster. Herbal, purple/black fruits, lavender, earthy. Complex, fresh.</td><td class="td-price">83</td></tr>
+        <tr><td class="td-wine">Bourgogne Les Perrières 2021</td><td class="td-grape">Pinot Noir</td><td class="td-note">Top plot above Savigny. Strawberry, rose, raspberry, smooth tannins.</td><td class="td-price">74</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Roisin Curley</span><span class="producer-location">Chassagne-Montrachet</span></div>
+      <div class="producer-note">Master of Wine. Micro-négoce, ~10,000 btls/year. 2023 standout vintage.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Saint-Romain 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">12 months used oak. Lemon peel, almond, vanilla, bready lift. 876 btls.</td><td class="td-price">92</td></tr>
+        <tr><td class="td-wine">Fixin « Entre Deux Velles » 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Ripe, deep. Firm phenolic grip, spice, cinnamon, black cherry. 1,500 btls.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+        <tr><td class="td-wine">Beaune « Les Prévoles » 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">70yo vines, 30% whole bunch. Violet, sweet raspberry, elderberry, candy. Pure delight.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+        <tr><td class="td-wine">Beaune 1er Cru Les Toussaints 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">50% whole bunch, 1 year aged. Floral, elegant, extra density. Lovely balance.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Guillaume l'Échanson</span><span class="producer-location">Chassagne-Montrachet</span></div>
+      <div class="producer-note">First vintage 2024. 3,000 btls total. 100% whole-cluster, zero oak. Pure and natural.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Côte d'Or 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Juicy red berries, cranberry, cherry. Soft tannins, low ABV. Very drinkable.</td><td class="td-price">74</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine Caroline Frey</span><span class="producer-location">Aloxe-Corton</span></div>
+      <div class="producer-note">7.5 ha organic estate including monopole Grand Crus. Wines released only when ready to drink — a rare policy.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Savigny Clos des Guettotes Monopole 2019</td><td class="td-grape">Pinot Noir</td><td class="td-note">Ripe dark fruits, fresh red berries. At its best now.</td><td class="td-price">82</td></tr>
+        <tr><td class="td-wine">Savigny Clos des Guettotes Monopole 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Sour cherries, early earthy hints. Delicate for a blockbuster vintage.</td><td class="td-price">82</td></tr>
+        <tr><td class="td-wine">Aloxe-Corton 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Earthiness, smooth tannins, generous red fruit. Modern Aloxe.</td><td class="td-price">92</td></tr>
+        <tr><td class="td-wine">Volnay 2019</td><td class="td-grape">Pinot Noir</td><td class="td-note">Blackberry, cherry, toasty notes. Well-balanced, full-bodied.</td><td class="td-price">99</td></tr>
+        <tr><td class="td-wine">Volnay 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Red fruits, floral, silk. Refined tannins, fresh finish.</td><td class="td-price">99</td></tr>
+        <tr><td class="td-wine">Pommard 2019</td><td class="td-grape">Pinot Noir</td><td class="td-note">Violet, black cherry, licorice, wet earth. Includes part of Rugiens.</td><td class="td-price">99</td></tr>
+        <tr><td class="td-wine">Pommard 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Blackberry, blueberry, ripe plum. Powerful, ripe tannins.</td><td class="td-price">99</td></tr>
+        <tr><td class="td-wine">Auxey-Duresses 1er Cru Le Val 2019</td><td class="td-grape">Pinot Noir</td><td class="td-note">Florals, cherries, mid-palate lift. Fine tannins, spicy elegant finish.</td><td class="td-price">99</td></tr>
+        <tr><td class="td-wine">Auxey-Duresses 1er Cru Le Val 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Cherry, plum, raspberry. Perfectly integrated oak.</td><td class="td-price">99</td></tr>
+        <tr><td class="td-wine">Monthélie 1er Cru Champ Fulliot 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Deep colour, black fruit nose. Smooth, delicate, promising.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Aloxe-Corton 1er Cru Les Paulands 2019</td><td class="td-grape">Pinot Noir</td><td class="td-note">Blackcurrant, blackberry, cherry. Complex, broad palate.</td><td class="td-price">129</td></tr>
+        <tr><td class="td-wine">Aloxe-Corton 1er Cru Les Paulands 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Classic firmness. Ripe red fruits, long lingering finish.</td><td class="td-price">129</td></tr>
+        <tr><td class="td-wine">Aloxe-Corton 1er Cru Les Petites Lolières 2019</td><td class="td-grape">Pinot Noir</td><td class="td-note">Iris, incense, red fruits. Cranberry, raspberry, cloves.</td><td class="td-price">129</td></tr>
+        <tr><td class="td-wine">Aloxe-Corton 1er Cru Les Petites Lolières 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Sour cherry, red rose. Mineral, impressive depth.</td><td class="td-price">129</td></tr>
+        <tr><td class="td-wine">Corton Grand Cru Monopole Clos du Château 2019</td><td class="td-grape">Pinot Noir</td><td class="td-note">Rich, full, beautifully balanced. Generous and structured, no intrusive oak or tannin.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+        <tr><td class="td-wine">Corton Grand Cru Monopole Clos du Château 2020</td><td class="td-grape">Pinot Noir</td><td class="td-note">Candied orange, dried flowers, earthy notes. Concentrated, fine tannins.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Fil de Soie</span><span class="producer-location">Beaune</span></div>
+      <div class="producer-note">Chinese-owned Beaune micro-négociant. 10,000 btls/year. Silky, minimal-intervention style.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Chardonnay 2022</td><td class="td-grape">Chardonnay</td><td class="td-note">50yo Saint-Romain vines. Green apple, white flowers, almond, stony finish.</td><td class="td-price">72</td></tr>
+        <tr><td class="td-wine">Larrouquey Sémillon 2023</td><td class="td-grape">Sémillon</td><td class="td-note">80yo Graves vines. Lees-aged in oak &amp; amphora. Floral, acacia, elegant.</td><td class="td-price">78</td></tr>
+        <tr><td class="td-wine">Bourgogne Pinot Noir 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Côte de Beaune. 16 months, 20% whole cluster. Ripe berries, soft tannins.</td><td class="td-price">82</td></tr>
+        <tr><td class="td-wine">Gevrey-Chambertin 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">60yo vines, Justice plot. 50% new oak, 50% ceramic, 40% whole cluster.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+        <tr><td class="td-wine">Beaune 1er Cru Clos des Mouches 2022</td><td class="td-grape">Pinot Noir</td><td class="td-note">Iconic plot. 12 months in oak. Silky, fragrant, ripe fruit and cinnamon.</td><td class="td-price">170</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Louis Mathieu</span><span class="producer-location">Remigny</span></div>
+      <div class="producer-note">24yo winemaker. First vintage 2024. 2,300 btls total, 4 cuvées. Kabinett mindset: no weight, all precision. Quantity very limited.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Pink Aligoté 2024 — Vin de France</td><td class="td-grape">Aligoté</td><td class="td-note">Skin contact, co-fermented with Pommard marc. Pomegranate, grapefruit, lime.</td><td class="td-price">85</td></tr>
+        <tr><td class="td-wine">Fixin « Les Échalais » 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">100% whole cluster, 11% ABV. Fine spice, florals, smooth tannins.</td><td class="td-price">116</td></tr>
+        <tr><td class="td-wine">Pommard « Les Boeufs » 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">100% whole cluster, 11% ABV. Juicy raspberry, lifted florals, hint of salinity.</td><td class="td-price">129</td></tr>
+        <tr><td class="td-wine">Beaune 1er Cru « Les Épenotes » 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">100% whole cluster, 11% ABV. Structured, violet perfume, precise and vibrant.</td><td class="td-price">135</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">François Morente</span><span class="producer-location">Volnay</span></div>
+      <div class="producer-note">Former physics teacher turned grower. 3,500–4,000 btls/year. Horse-ploughed, zero sulphur.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Chardonnay 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Mâconnais sourced. Razor-sharp acidity, citrus, greengage, green apple.</td><td class="td-price">78</td></tr>
+        <tr><td class="td-wine">Bourgogne Hautes-Côtes de Beaune 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">High-density plot. Dark cherry, blackberry. Whole-cluster, taut and balanced.</td><td class="td-price">82</td></tr>
+        <tr><td class="td-wine">Vin de France Grenache 2023</td><td class="td-grape">Grenache</td><td class="td-note">Pure fruit juice. Cranberry, raspberry, sweet spices. 12% ABV, zero sulphur.</td><td class="td-price">67</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Si Tu Sais — Patrick Johnston</span><span class="producer-location">Chamilly</span></div>
+      <div class="producer-note">25 barrels in 2023. Manual vertical press, whole-bunch. Allocation-only level quality.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Aligoté « Rimont » 2023</td><td class="td-grape">Aligoté</td><td class="td-note">Chamomile, lime zest, green apple, guava. Round, textural. 900 btls.</td><td class="td-price">83</td></tr>
+        <tr><td class="td-wine">Bourgogne Chardonnay 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Tropical fruit, florals, ripe lemon, salinity. Refreshing, long finish. 575 btls.</td><td class="td-price">97</td></tr>
+        <tr><td class="td-wine">Côte de Nuits-Villages « En Chantemerle » 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Jammy red fruits, licorice, pepper. Juicy, smooth tannins. Will age well. 1,200 btls.</td><td class="td-price">135</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Sêves — Marie &amp; Foulques</span><span class="producer-location">Bouzeron</span></div>
+      <div class="producer-note">0.63 ha single parcel. Only Burgundy AOC dedicated solely to Aligoté. No sulphur during vinification.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Aligoté « Cordères » 2023</td><td class="td-grape">Aligoté</td><td class="td-note">Pear, quince, lime, white flowers, stone fruit, pastry. Pure and restrained.</td><td class="td-price">71</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Sextant — Julien &amp; Carole Altaber</span><span class="producer-location">Saint-Aubin</span></div>
+      <div class="producer-note">Natural wines. No sulphur, no additives, no new oak, 100% organic. Behind Domaine Derain.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Blanc 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Wild Chardonnay in oak foudres. Yellow apple, pear, lemon peel, quince.</td><td class="td-price">58</td></tr>
+        <tr><td class="td-wine">Rully 1er Cru 2022</td><td class="td-grape">Chardonnay</td><td class="td-note">18 months in oak. Bold, reductive, Jura-like expression. Near-zero sulphur.</td><td class="td-price">88</td></tr>
+        <tr><td class="td-wine">Vin de France Intuition Foudre 2018</td><td class="td-grape">Chardonnay</td><td class="td-note">60yo vines, 4 years in foudre. Electric, tangy, oxidative notes. Valette-like.</td><td class="td-price">90</td></tr>
+        <tr><td class="td-wine">Bourgogne Rouge 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Wild, funky. Red berries, pomegranate, cherry, mineral finish.</td><td class="td-price">58</td></tr>
+        <tr><td class="td-wine">Monthélie 1er Cru Sur la Velle 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">60yo vines. Juicy cherry, raspberry, spice. Elegant, lightly oaked.</td><td class="td-price">74</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Kei Shiogai</span><span class="producer-location">Beaune</span></div>
+      <div class="producer-note">Micro-négoce. First vintage 2020 after a decade at famous Burgundy estates. 100% whole-cluster reds. Quantity very limited.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Pommard Poisot 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Old vines, single plot. Highly aromatic. Kei's benchmark cuvée.</td><td class="td-price">495</td></tr>
+        <tr><td class="td-wine">Puligny-Montrachet Corvée des Vignes 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Borders Meursault. Finesse and elegance.</td><td class="td-price">495</td></tr>
+        <tr><td class="td-wine">Puligny-Montrachet 1er Cru Chalumeaux 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Top of hill above Champ Canet. Needs time to deliver.</td><td class="td-price">760</td></tr>
+        <tr><td class="td-wine">Vin de France Cuvée Dame Hertz 2023</td><td class="td-grape">Riesling</td><td class="td-note">Alsace sourced. 2023 final vintage for this cuvée. Oak-aged.</td><td class="td-price">220</td></tr>
+        <tr><td class="td-wine">Corton Charlemagne 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Powerful, full-bodied, new oak. Built to age.</td><td class="td-price">1,315</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Isabel Claire Zentgraf</span></div>
+      <div class="producer-note">Ultra-limited debut — 400 bottles only. Fruit-forward, vibrant, anchored in tradition.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne « Apprendre A Marcher » 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Mercurey La Leux grapes. Red fruit, tea, sea breeze. Silky, elegant. 11.5% ABV.</td><td class="td-price">99</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- CÔTE DE NUITS -->
+  <section class="region reveal" id="cote-nuits">
+    <div class="region-header"><span class="region-name">Côte de Nuits</span></div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine Modot-Guyon</span><span class="producer-location">Chambolle-Musigny</span></div>
+      <div class="producer-note">6th generation, 25yo. 4 ha organic estate. Revived after two decades of silence. Unfined, unfiltered. Superb value.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Pinot Noir 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">60yo vines. Juicy cherry, raspberry, spice. Elegant, lightly oaked.</td><td class="td-price">56</td></tr>
+        <tr><td class="td-wine">Chambolle-Musigny « Les Creux-Baissants » 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">85yo vines, 100% whole bunch. Floral, smoky, silky. Black cherry, pepper.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+        <tr><td class="td-wine">Chambolle-Musigny 1er Cru « Les Fuées » 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">100% whole bunch. Ethereal, floral. Blackcurrant, blackberry, violet, sweet spices.</td><td class="td-price"><span class="sold-out">Sold Out</span></td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine Gérard Peirazeau &amp; Fils</span><span class="producer-location">Morey-Saint-Denis</span></div>
+      <div class="producer-note">3.65 ha. Same family old-vine holdings as Robert Groffier. Classic Côte de Nuits elegance at excellent value.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Morey-Saint-Denis Blanc 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Hazelnut, honey, flowers, buttery pastry. Ample, satiny. 600 btls/year.</td><td class="td-price">79</td></tr>
+        <tr><td class="td-wine">Bourgogne Rouge</td><td class="td-grape">Pinot Noir</td><td class="td-note">Borders Morey-Saint-Denis. No oak, pure red fruit, soft tannins, mineral.</td><td class="td-price">57</td></tr>
+        <tr><td class="td-wine">Morey-Saint-Denis Les Craies 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Oak-aged. Blackberry, cherry, fleshy palate. Top quality for everyday.</td><td class="td-price">88</td></tr>
+        <tr><td class="td-wine">Morey-Saint-Denis 1er Cru Genavrières 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Near Monts Luisants. Elegant, dark fruit, supple tannins, mineral finish.</td><td class="td-price">127</td></tr>
+        <tr><td class="td-wine">Morey-Saint-Denis 1er Cru Chaffots 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Above Clos Saint-Denis GC. Concentrated red fruit, fine-grain oak, silky.</td><td class="td-price">127</td></tr>
+        <tr><td class="td-wine">Chambolle-Musigny 1er Cru Haut Doix 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Mineral, black raspberry, plum, chocolate. Powdery tannins, long finish.</td><td class="td-price">181</td></tr>
+        <tr><td class="td-wine">Clos de la Roche 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Sweet spices, cinnamon, cocoa, ripe berries. Most aromatic GC of range.</td><td class="td-price">267</td></tr>
+        <tr><td class="td-wine">Clos Saint-Denis 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Fresh, silky. Sweet berries, orange zest, rose. Pure, ethereal. Most floral GC.</td><td class="td-price">267</td></tr>
+        <tr><td class="td-wine">Charmes-Chambertin 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Dark berries, cherries, orange zest, spices. Most approachable GC.</td><td class="td-price">310</td></tr>
+        <tr><td class="td-wine">Bonnes Mares 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Full-bodied, dark berries, licorice, toasted bread. Longest, most layered GC.</td><td class="td-price">353</td></tr>
+        <tr><td class="td-wine">Chambertin Clos de Bèze 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Compact, dense. Dark berries, smoke, forest floor. Most powerful GC.</td><td class="td-price">417</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Jérémy Recchione</span><span class="producer-location">Messanges</span></div>
+      <div class="producer-note">Founded 2019. Whole-cluster, native yeasts, amphora and barrel ageing. Minimal sulphur.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bourgogne Aligoté 2024</td><td class="td-grape">Aligoté</td><td class="td-note">Salty, citrusy, slightly wild. Pure drinkability. 300 btls.</td><td class="td-price">66</td></tr>
+        <tr><td class="td-wine">Bourgogne Hautes-Côtes de Nuits 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">Vivid acidity, stone fruits, lime, ginger. Bold yet refined. 886 btls.</td><td class="td-price">75</td></tr>
+        <tr><td class="td-wine">Saint-Véran 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">Aged in amphora. Lime, grapefruit, green apple. Sharp and vibrant.</td><td class="td-price">76</td></tr>
+        <tr><td class="td-wine">Pouilly-Fuissé 1er Cru Clos Reyssier 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Dense and ripe, bright acidity. More volume than classic PF, far less sulphur.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Pouilly-Fuissé 1er Cru Clos Reyssier 2024</td><td class="td-grape">Chardonnay</td><td class="td-note">Cooler vintage, more salty and mineral than 2023.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Coteaux Bourguignon 2023</td><td class="td-grape">PN · Gamay</td><td class="td-note">Borders Vosne-Romanée. 50% whole-bunch PN, 50% Gamay. Great concentration.</td><td class="td-price">65</td></tr>
+        <tr><td class="td-wine">Coteaux Bourguignon 2024</td><td class="td-grape">PN · Gamay</td><td class="td-note">Fresher vintage. Red fruit profile, taut and juicy. 593 btls.</td><td class="td-price">65</td></tr>
+        <tr><td class="td-wine">Bourgogne « Les Combes » 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Borders Vosne-Romanée. Satiny, whole-bunch, pure black fruits. Stunning. 714 btls.</td><td class="td-price">88</td></tr>
+        <tr><td class="td-wine">Bourgogne Hautes-Côtes de Nuits Rouge 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Flagship. Bright acidity, generous black fruit. Bold and expressive.</td><td class="td-price">75</td></tr>
+        <tr><td class="td-wine">Savigny-lès-Beaune 1er Cru Les Lavières 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">75% whole-bunch. Cherry, raspberry, licorice. Silky with spice.</td><td class="td-price">141</td></tr>
+        <tr><td class="td-wine">Savigny-lès-Beaune 1er Cru Les Lavières 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">Full infusion of red berries, cherry, raspberry, cranberry. Delicate.</td><td class="td-price">141</td></tr>
+        <tr><td class="td-wine">Piemonte Timorasso 2023</td><td class="td-grape">Timorasso</td><td class="td-note">Jasmine, lemon, pear, beeswax, salty chalky backbone. Complex.</td><td class="td-price">84</td></tr>
+        <tr><td class="td-wine">Piemonte Timorasso 2024</td><td class="td-grape">Timorasso</td><td class="td-note">Same expressive profile as 2023.</td><td class="td-price">84</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- ALSACE -->
+  <section class="region reveal" id="alsace">
+    <div class="region-header"><span class="region-name">Alsace</span></div>
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Jintaro Yura</span></div>
+      <div class="producer-note">Organic. Burgundy-inspired lees work. 2024 marks his fourth, most accomplished release. Entirely outside Alsace norms.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">« L'Abeille et la Papillon » 2024</td><td class="td-grape">Pinot Blanc</td><td class="td-note">Biodynamic. White flowers, citrus, stone fruit, honey, white pepper. Saline, mineral.</td><td class="td-price">65</td></tr>
+        <tr><td class="td-wine">« Le Silence et la Résonance » 2024</td><td class="td-grape">Riesling</td><td class="td-note">10 months on lees, low sulphur. Stone fruit, citrus, florals. 12.5% ABV.</td><td class="td-price">70</td></tr>
+        <tr><td class="td-wine">« Le Partie et le Tout » 2024</td><td class="td-grape">Pinot Noir</td><td class="td-note">50/50 whole cluster/destemmed. Cranberry, raspberry, tangy acids. Near Jura red quality.</td><td class="td-price">74</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- LOIRE -->
+  <section class="region reveal" id="loire">
+    <div class="region-header"><span class="region-name">Loire</span></div>
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Nicolas Barbou</span></div>
+      <div class="producer-note">Trained alongside Jean-Yves Bizot. Long élevage 20–36 months in used barrels. Minimal sulphur. Highly sought-after.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Folie Insolente 2023</td><td class="td-grape">Sauvignon Blanc</td><td class="td-note">1 ha, 15yo vines. Passion fruit, star anise, cedar, frangipane. Rich, textured.</td><td class="td-price">88</td></tr>
+        <tr><td class="td-wine">Utopie Créative 2023</td><td class="td-grape">Sauvignon Blanc</td><td class="td-note">50yo vines. Deeper, more precise. Saline, powerful, balanced. 2,500 btls.</td><td class="td-price">91</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- RHÔNE NORTH -->
+  <section class="region reveal" id="rhone-n">
+    <div class="region-header"><span class="region-name">Rhône</span><span class="region-sub">Northern</span></div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Marie &amp; Pierre Bénetière</span><span class="producer-location">Côte-Rôtie</span></div>
+      <div class="producer-note">1.7 ha cult domaine. Whole cluster, co-fermented with ~5% Viognier. Unfined, unfiltered. Quantity limited.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Côte-Rôtie « Cordeloux » 2019</td><td class="td-grape">Syrah</td><td class="td-note">Violet, peppery spice, subtle animal edge. Precision, depth, character.</td><td class="td-price">172</td></tr>
+        <tr><td class="td-wine">Côte-Rôtie « Cordeloux » 2019 — Magnum 1.5L</td><td class="td-grape">Syrah</td><td class="td-note"></td><td class="td-price">364</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine de la Grande Colline — Jonathan Jacquart</span><span class="producer-location">Cornas</span></div>
+      <div class="producer-note">Biodynamic. Steep granite terraces. Thierry Allemand partner. 4 barrels/year flagship. Plus Bibendum négociant range.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Bibendum Blanc 2022</td><td class="td-grape">Clairette</td><td class="td-note">Gard organic. White peach, Asian pear, lemon, honeysuckle. 12% ABV.</td><td class="td-price">61</td></tr>
+        <tr><td class="td-wine">Bibendum Blanc 2022 — Magnum 1.5L</td><td class="td-grape">Clairette</td><td class="td-note"></td><td class="td-price">132</td></tr>
+        <tr><td class="td-wine">Bibendum Rouge 2022</td><td class="td-grape">Cinsault</td><td class="td-note">Stainless, whole cluster. Minimal sulphur. 11.5% ABV. Fresh and effortless.</td><td class="td-price">61</td></tr>
+        <tr><td class="td-wine">Bibendum Rouge 2022 — Magnum 1.5L</td><td class="td-grape">Cinsault</td><td class="td-note"></td><td class="td-price">132</td></tr>
+        <tr><td class="td-wine">Bibendum Rouge 2022 — Jeroboam 3L</td><td class="td-grape">Cinsault</td><td class="td-note"></td><td class="td-price">279</td></tr>
+        <tr><td class="td-wine">Bibendum Rouge 2023</td><td class="td-grape">Cinsault</td><td class="td-note">More body and concentration than 2022.</td><td class="td-price">61</td></tr>
+        <tr><td class="td-wine">Bibendum Rouge 2023 — Magnum 1.5L</td><td class="td-grape">Cinsault</td><td class="td-note"></td><td class="td-price">132</td></tr>
+        <tr><td class="td-wine">La Grande Colline 2021</td><td class="td-grape">Syrah</td><td class="td-note">4 barrels/year — 36 btls for SG. Ex-Dujac barrels, whole cluster, minimal sulphur.</td><td class="td-price">208</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- RHÔNE SOUTH -->
+  <section class="region reveal" id="rhone-s">
+    <div class="region-header"><span class="region-name">Rhône</span><span class="region-sub">Southern</span></div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Henri Bonneau</span><span class="producer-location">Châteauneuf-du-Pape</span></div>
+      <div class="producer-note">Cult domaine. 12th generation. 6–10 years in old foudres. No new oak, no filtration. Parker's Godfather of Châteauneuf-du-Pape.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Les Rouliers — Bouteille</td><td class="td-grape">Grenache · Cinsault</td><td class="td-note">Old Grenache, Gard. Pepper, ripe plum, dark fruits. Silky, velvety. Rivals top CdP blind.</td><td class="td-price">115</td></tr>
+        <tr><td class="td-wine">Les Rouliers — Magnum 1.5L</td><td class="td-grape">Grenache · Cinsault</td><td class="td-note"></td><td class="td-price">240</td></tr>
+        <tr><td class="td-wine">Les Rouliers — Jeroboam 3L</td><td class="td-grape">Grenache · Cinsault</td><td class="td-note"></td><td class="td-price">490</td></tr>
+        <tr><td class="td-wine">Cuvée Henri Bonneau 2020</td><td class="td-grape">Grenache</td><td class="td-note">~25yo vines. Plum, spice, eucalyptus, smoke. Silky tannins, savoury finish.</td><td class="td-price">214</td></tr>
+        <tr><td class="td-wine">Cuvée Marie Beurrier 2018</td><td class="td-grape">Grenache</td><td class="td-note">Kirsch, crushed flowers, garrigue, licorice. Softer than Célestins.</td><td class="td-price">259</td></tr>
+        <tr><td class="td-wine">Cuvée Marie Beurrier 2019</td><td class="td-grape">Grenache</td><td class="td-note"></td><td class="td-price">237</td></tr>
+        <tr><td class="td-wine">Cuvée Marie Beurrier 2020</td><td class="td-grape">Grenache</td><td class="td-note"></td><td class="td-price">237</td></tr>
+        <tr><td class="td-wine">Réserve des Célestins 2018</td><td class="td-grape">Grenache (80–100yo)</td><td class="td-note">Dense, rich. Sweet kirsch, cherry, garrigue, pepper. Polished, concentrated.</td><td class="td-price">360</td></tr>
+        <tr><td class="td-wine">Réserve des Célestins 2019</td><td class="td-grape">Grenache (80–100yo)</td><td class="td-note"></td><td class="td-price">345</td></tr>
+        <tr><td class="td-wine">Réserve des Célestins 2020</td><td class="td-grape">Grenache (80–100yo)</td><td class="td-note"></td><td class="td-price">345</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Domaine de Faverand</span><span class="producer-location">Ventoux</span></div>
+      <div class="producer-note">5 ha old-vine estate. Former Château Rayas agent. Natural winemaking since 2020. Reynaud-inspired style.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Blanc Calourasso 2024</td><td class="td-grape">Southern blend</td><td class="td-note">Crisp yellow fruits, fennel, candied citrus. Briny, fresh, light. 12% ABV.</td><td class="td-price">58</td></tr>
+        <tr><td class="td-wine">Réserve 2022</td><td class="td-grape">Old Grenache</td><td class="td-note">Ripe red fruit, spice, violet, licorice. Highly perfumed, jammy, silky.</td><td class="td-price">60</td></tr>
+        <tr><td class="td-wine">Old Vines 2022</td><td class="td-grape">Grenache · Carignan</td><td class="td-note">Dark fruits, freshness, structure. Garrigue and perfume without heaviness.</td><td class="td-price">64</td></tr>
+        <tr><td class="td-wine">Carignan 2022</td><td class="td-grape">Carignan</td><td class="td-note">Crispy red fruits, black olives, cherry, garrigue. Fragrant and fresh.</td><td class="td-price">72</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- LANGUEDOC -->
+  <section class="region reveal" id="languedoc">
+    <div class="region-header"><span class="region-name">Languedoc</span><span class="region-sub">Grange des Pères Legacy</span></div>
+    <p class="region-intro">All producers below share a direct link with the Vaillé family of Grange des Pères — small productions, sensational wines without the clichés of the South, built to age.</p>
+    <div class="producer">
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Grange des Pères 2018</td><td class="td-grape">Syrah · Mourvèdre · CS · Counoise</td><td class="td-note">Cult estate. Violet, blackberry, blueberry, licorice, graphite. Fine-grained tannins, long finish.</td><td class="td-price">290</td></tr>
+        <tr><td class="td-wine">Grange des Pères 2022</td><td class="td-grape">Syrah · Mourvèdre · CS · Counoise</td><td class="td-note">More concentrated than 2018. Blackberry, cherry, violet, garrigue. Fresh, silky, precise.</td><td class="td-price">270</td></tr>
+        <tr><td class="td-wine">Oratoire St Jean d'Aureilhan 2022</td><td class="td-grape">Mourvèdre · Syrah · Sangiovese</td><td class="td-note">Nephew of Vaillé. 2nd vintage. Red berries, violet, spice. Velvety and generous.</td><td class="td-price">130</td></tr>
+        <tr><td class="td-wine">Maxime Renaudin — Carignan 2021</td><td class="td-grape">Carignan</td><td class="td-note">Mentored by Vaillé. Spice, licorice, black fruits, silky texture. Precise and honest.</td><td class="td-price">140</td></tr>
+        <tr><td class="td-wine">Maxime Renaudin — Pays d'Hérault 2022</td><td class="td-grape">Grenache · Syrah · Mourvèdre</td><td class="td-note">Flagship. 2 years in Grange des Pères barrels. Silky, red fruits, dried herbs.</td><td class="td-price">140</td></tr>
+        <tr><td class="td-wine">Bergerie de l'Arcade 2021</td><td class="td-grape">Grenache · Syrah · Mourvèdre</td><td class="td-note">Founded 2016, guided by Vaillé. Crushed strawberry, garrigue, smoky. Balanced, refined.</td><td class="td-price">130</td></tr>
+        <tr><td class="td-wine">Bergerie de l'Arcade 2022</td><td class="td-grape">Grenache · Syrah · Mourvèdre</td><td class="td-note">Ripe strawberry, wild raspberry, florals. Herbaceous finish. Grace and sensuality.</td><td class="td-price">130</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- BORDEAUX -->
+  <section class="region reveal" id="bordeaux">
+    <div class="region-header"><span class="region-name">Bordeaux</span></div>
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Château Bel Air Marquis d'Aligre</span><span class="producer-location">Margaux — Direct Import</span></div>
+      <div class="producer-note">93yo Jean-Pierre Boyer. No oak, 3 years in concrete vats. Old vines including pre-phylloxera. One-of-a-kind Bordeaux — light in colour, extraordinarily refined, made as in the 19th century.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Margaux 2018</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Restrained, compact. Deep black cherry, blueberry. Strong aging potential.</td><td class="td-price">100</td></tr>
+        <tr><td class="td-wine">Margaux 2016</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Fresh, vibrant red fruit. No oak, sappy, full of tension.</td><td class="td-price">100</td></tr>
+        <tr><td class="td-wine">Margaux 2015</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Fantastic vintage. Wild strawberry, cranberry, floral, saline. Silky tannins.</td><td class="td-price">100</td></tr>
+        <tr><td class="td-wine">Margaux 2014</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Deep and layered. Smooth tannins, red berries, Asian spices. Lively.</td><td class="td-price">100</td></tr>
+        <tr><td class="td-wine">Margaux 2013</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Fine, racy, quietly dense. Pure fruit untouched by oak.</td><td class="td-price">100</td></tr>
+        <tr><td class="td-wine">Margaux 2012</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Ripe blackberry, raspberry, sweet spices. Silky, mineral lift. Burgundian finish.</td><td class="td-price">100</td></tr>
+        <tr><td class="td-wine">Margaux 2011</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Refined, elegant. Striking acidity. Built to age for decades.</td><td class="td-price">100</td></tr>
+        <tr><td class="td-wine">Margaux 2010</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Blue/black fruits, savoury earth. Restrained and quietly complex.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Margaux 2009</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Cranberry, wild strawberry, mint, iodine. Vibrant, poised, energetic.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Margaux 2005</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Tobacco, graphite, black plum. Dense yet refined. Fine tannins, clove-spiced.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Margaux 1998</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Drinking beautifully. Blackcurrant, raspberry, bay leaf, iron. Burgundian elegance.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Margaux 1996</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Plum, cassis, tobacco, spice. Velvety, long plateau of maturity.</td><td class="td-price">105</td></tr>
+        <tr><td class="td-wine">Margaux 1989</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Amazingly fresh. Cherry, plum, leather, orange, spices. A very special wine.</td><td class="td-price">250</td></tr>
+        <tr><td class="td-wine">Margaux 1986</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Tobacco, sous-bois. Masculine, taut structure. Saline, black pepper finish.</td><td class="td-price">250</td></tr>
+        <tr><td class="td-wine">Margaux 1970</td><td class="td-grape">CS · Merlot · CF · PV</td><td class="td-note">Dried red fruit, cassis, violets, cigar ash. Supple, pitch-perfect balance.</td><td class="td-price">250</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- ITALY -->
+  <section class="region reveal" id="italy">
+    <div class="region-header"><span class="region-name">Italy</span><span class="region-sub">Chianti</span></div>
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Il Vignaiolo — Toru Oikawa</span><span class="producer-location">Chianti</span></div>
+      <div class="producer-note">Trained under Gianfranco Soldera. 1 ha, 2,000 btls/year. Organic, no fining, no filtration. Tuscany's new unicorn.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Luna Sangiovese 2022 — IGT Toscana</td><td class="td-grape">Sangiovese</td><td class="td-note">Prime Chianti Classico site. Dark fruit, spice, violet, licorice. Seamless, never hot. Built to age. 1,250 btls.</td><td class="td-price">139</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- GERMANY -->
+  <section class="region reveal" id="germany">
+    <div class="region-header"><span class="region-name">Germany</span><span class="region-sub">Rheinhessen</span></div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Moritz Kissinger</span><span class="producer-location">Rheinhessen</span></div>
+      <div class="producer-note">4th-generation, ~7 ha. Praised by KP Keller. Burgundy-like precision on limestone soils. One of Germany's most exciting rising names.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Deutscher Winzersekt Nr. 4</td><td class="td-grape">Chard · PN · Pinot Blanc</td><td class="td-note">Fine citrus, stone fruit, mineral tension. Champagne-like finesse, distinctly German.</td><td class="td-price">68</td></tr>
+        <tr><td class="td-wine">o Ohm 2024 Blanc</td><td class="td-grape">Pinot Blanc · Chardonnay</td><td class="td-note">Short maceration. Saline, waxy, citrus. Jura-inspired. 12% ABV.</td><td class="td-price">58</td></tr>
+        <tr><td class="td-wine">o Ohm 2024 Rouge</td><td class="td-grape">Pinot Noir</td><td class="td-note">Terroir-driven. Red currant, cranberry, raspberry. Smooth, fresh. Outstanding value.</td><td class="td-price">59</td></tr>
+        <tr><td class="td-wine">Chardonnay 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">Flinty, reductive. Apple skin, orange zest, leesy notes. Burgundy comparison justified.</td><td class="td-price">93</td></tr>
+        <tr><td class="td-wine">Nierstein Hipping Riesling Kabinett 2024</td><td class="td-grape">Riesling</td><td class="td-note">Famous Hipping plot. Citrus-driven, vibrant, mineral, linear. Precise and elegant.</td><td class="td-price">73</td></tr>
+        <tr><td class="td-wine">Nierstein Pettenthal Riesling Kabinett 2024</td><td class="td-grape">Riesling</td><td class="td-note">Top Kabinett. Saline, electric. Lime, white peach, wet stone.</td><td class="td-price">73</td></tr>
+        <tr><td class="td-wine">Kreuz Riesling Trocken 2024</td><td class="td-grape">Riesling</td><td class="td-note">Limestone and loess south of Roter Hang. Vibrant, long mineral finish.</td><td class="td-price">90</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Carsten Saalwächter</span><span class="producer-location">Rheinhessen</span></div>
+      <div class="producer-note">Nearly 200-year-old estate. Burgundy-inspired, Silvaner specialist. 8 ha in Ingelheim.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Silvaner Alte Reben Trocken 2023</td><td class="td-grape">Silvaner (50yo)</td><td class="td-note">11.5% ABV. Razor-sharp. Smoky, herbal, pine, saline. Unique and compelling.</td><td class="td-price">65</td></tr>
+        <tr><td class="td-wine">Weisser Burgunder Trocken 2023</td><td class="td-grape">Pinot Blanc</td><td class="td-note">Full lees in 600L oak. Yellow apple, quince, stone fruit, silky texture.</td><td class="td-price">73</td></tr>
+        <tr><td class="td-wine">Chardonnay Trocken 2023</td><td class="td-grape">Chardonnay</td><td class="td-note">18 months on lees in 600L oak (1/3 new). Orchard fruit, brioche, mineral tension.</td><td class="td-price">92</td></tr>
+        <tr><td class="td-wine">Chardonnay -R- Trocken 2022</td><td class="td-grape">Chardonnay (80yo vines)</td><td class="td-note">Special bottling. 30 months fine lees. Density, reduction, sharp acidity. Exceptional.</td><td class="td-price">128</td></tr>
+        <tr><td class="td-wine">Spätburgunder Alte Reben Trocken 2023</td><td class="td-grape">Pinot Noir</td><td class="td-note">Oldest vines, sandstone soils. 24 months used barrels. Elegant, red fruit, herbal.</td><td class="td-price">76</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- SPAIN -->
+  <section class="region reveal" id="spain">
+    <div class="region-header"><span class="region-name">Spain</span><span class="region-sub">Rueda</span></div>
+    <div class="producer">
+      <div class="producer-head"><span class="producer-name">Manu Cantalapiedra</span><span class="producer-location">Rueda</span></div>
+      <div class="producer-note">New wave Verdejo. Organic and biodynamic. Pre-phylloxera ungrafted parcels. Among the most sought-after Spanish whites today.</div>
+      <table class="wine-table"><thead><tr><th>Wine</th><th class="th-grape">Grape</th><th>Tasting Note</th><th class="th-price">SGD</th></tr></thead><tbody>
+        <tr><td class="td-wine">Majuelo El Espejo 2023</td><td class="td-grape">Verdejo (planted 1999)</td><td class="td-note">750m altitude, NW-facing marl-limestone. Native ferment, 23 months aged. Chiselled, mineral.</td><td class="td-price">83</td></tr>
+        <tr><td class="td-wine">Majuelo La Otea 2023</td><td class="td-grape">Verdejo (150yo, ungrafted)</td><td class="td-note">2 years in 600L Burgundy barrels. Pear, lees, bread, orange oil. Satiny, saline finish.</td><td class="td-price">125</td></tr>
+        <tr><td class="td-wine">Obertura 2023</td><td class="td-grape">Verdejo (ungrafted)</td><td class="td-note">Special cuvée. 21 months, near-zero sulphur. Tiny production. Vibrant, deep, electrifying.</td><td class="td-price">88</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-brand">Vibrant Wines</div>
+  <div class="footer-rule"></div>
+  <div class="footer-note">All prices in SGD &mdash; GST excluded &mdash; Availability subject to stock<br>For orders and enquiries, contact Vibrant Wines Singapore</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), 60);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05 });
+  reveals.forEach(r => io.observe(r));
+
+  // Search / filter
+  function filterWines(q) {
+    q = q.toLowerCase().trim();
+    document.querySelectorAll('.producer').forEach(prod => {
+      if (!q) { prod.style.display = ''; prod.querySelectorAll('tr[style]').forEach(r => r.style.display = ''); return; }
+      let any = false;
+      prod.querySelectorAll('tbody tr').forEach(row => {
+        const txt = row.textContent.toLowerCase();
+        const match = txt.includes(q);
+        row.style.display = match ? '' : 'none';
+        if (match) any = true;
+      });
+      prod.style.display = any ? '' : 'none';
+    });
+    document.querySelectorAll('.region').forEach(sec => {
+      const vis = [...sec.querySelectorAll('.producer')].some(p => p.style.display !== 'none');
+      sec.style.display = vis ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
